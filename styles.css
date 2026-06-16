@@ -1,0 +1,340 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --rose:   #c4547a;
+  --lilac:  #9b6abf;
+  --soft:   #e8a0c8;
+  --muted:  rgba(220,170,240,0.55);
+  --glass:  rgba(22,7,35,0.92);
+  --border: rgba(200,130,220,0.28);
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;          /* NI html NI body scrollean */
+  background: #10071a;
+  font-family: 'Georgia', serif;
+  user-select: none;
+}
+
+/* ── FONDO ── */
+#bg {
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 18% 18%, rgba(120,40,160,0.30) 0%, transparent 65%),
+    radial-gradient(ellipse 60% 50% at 82% 78%, rgba(180,60,120,0.24) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(80,20,110,0.18) 0%, transparent 70%),
+    #10071a;
+  z-index: 0;
+}
+
+canvas#stars { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+
+.spark {
+  position: fixed; border-radius: 50%;
+  pointer-events: none; z-index: 2; opacity: 0;
+  animation: spark-rise linear infinite;
+}
+@keyframes spark-rise {
+  0%   { transform: translateY(0) scale(0.4); opacity: 0; }
+  12%  { opacity: 0.7; }
+  85%  { opacity: 0.2; }
+  100% { transform: translateY(-110vh) scale(0.9); opacity: 0; }
+}
+
+/* ── NAVBAR FIJA (tapa las cartas al scrollear) ── */
+#navbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 72px;
+  z-index: 400;
+  /* fondo oscuro semitransparente que oculta lo que pasa por detrás */
+  background: linear-gradient(180deg,
+    rgba(10,3,18,0.97) 0%,
+    rgba(10,3,18,0.85) 75%,
+    rgba(10,3,18,0.0)  100%
+  );
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── TÍTULO dentro del navbar ── */
+#title {
+  text-align: center;
+  pointer-events: none;
+}
+#title h1 {
+  font-size: clamp(1rem, 2.4vw, 1.7rem);
+  font-weight: 400; color: var(--soft);
+  letter-spacing: 0.22em;
+  text-shadow: 0 0 40px rgba(220,140,200,0.45);
+}
+#title p {
+  margin-top: 0.3rem;
+  font-size: clamp(0.55rem, 1vw, 0.7rem);
+  color: var(--muted); letter-spacing: 0.1em;
+  font-family: sans-serif; font-style: italic;
+}
+
+/* ── ÁREA SCROLLEABLE ── */
+#scroll-area {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 5;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(180,100,210,0.25) transparent;
+}
+#scroll-area::-webkit-scrollbar { width: 5px; }
+#scroll-area::-webkit-scrollbar-thumb { background: rgba(180,100,210,0.25); border-radius: 4px; }
+
+#stage {
+  position: relative;
+  width: 100%;
+  /* altura la pone el JS */
+}
+
+/* ── TARJETA ── */
+.card {
+  position: absolute;
+  cursor: grab;
+  border-radius: 12px;
+  animation: float-card ease-in-out infinite;
+  will-change: left, top;
+  z-index: 6;
+}
+.card:active { cursor: grabbing; }
+.card.dragging { animation-play-state: paused !important; z-index: 100; }
+
+@keyframes float-card {
+  0%, 100% { margin-top: 0px; }
+  50%       { margin-top: -9px; }
+}
+
+.card-inner {
+  width: 100%; height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.35, 0.15, 0.18, 1);
+  border-radius: inherit;
+}
+.card.flipped .card-inner { transform: rotateY(180deg); }
+
+.card-front,
+.card-back {
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  backface-visibility: hidden;
+  overflow: hidden;
+}
+
+/* FRENTE */
+.card-front {
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6),
+              inset 0 0 0 1px rgba(255,255,255,0.04);
+  background: #0e0518;
+}
+.card-front img,
+.card-front video {
+  width: 100%; height: 100%;
+  object-fit: cover; display: block;
+  filter: brightness(0.88) saturate(1.1);
+  transition: filter 0.3s;
+  pointer-events: none;
+}
+.card-front:hover img,
+.card-front:hover video { filter: brightness(1) saturate(1.2); }
+
+.card-front .front-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 42%, rgba(10,3,18,0.82) 100%);
+  display: flex; align-items: flex-end; padding: 8px 10px;
+}
+.card-front .front-label {
+  font-size: 0.62rem; font-family: sans-serif;
+  color: rgba(240,200,255,0.9); letter-spacing: 0.04em;
+  line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 100%;
+}
+.card-front .video-badge {
+  position: absolute; top: 7px; right: 7px;
+  background: rgba(20,5,35,0.65);
+  border: 1px solid var(--border);
+  border-radius: 50%; width: 22px; height: 22px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.62rem;
+}
+
+/* REVERSO — se adapta al tamaño de la tarjeta */
+.card-back {
+  transform: rotateY(180deg);
+  background: rgba(18,5,28,0.97);
+  border: 1px solid rgba(200,130,210,0.38);
+  box-shadow: 0 12px 48px rgba(0,0,0,0.65);
+
+  /* layout flexible que no desborda */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 8% 10%;          /* porcentual = escala con la tarjeta */
+  overflow: hidden;
+}
+.card-back::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 25%, rgba(160,90,200,0.2), transparent 68%);
+  pointer-events: none;
+}
+
+.back-icon {
+  font-size: clamp(1rem, 10cqh, 2rem);  /* escala con el contenedor */
+  line-height: 1;
+  flex-shrink: 0;
+  margin-bottom: 6%;
+  position: relative;
+}
+.back-title {
+  font-size: clamp(0.55rem, 5cqw, 0.82rem);
+  color: var(--soft);
+  letter-spacing: 0.07em;
+  font-weight: 400;
+  position: relative;
+  text-align: center;
+  margin-bottom: 5%;
+  flex-shrink: 0;
+  width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.back-msg {
+  font-size: clamp(0.5rem, 4.5cqw, 0.7rem);
+  font-family: sans-serif;
+  color: rgba(215,170,240,0.82);
+  line-height: 1.55;
+  position: relative;
+  text-align: center;
+  width: 100%;
+  /* limitar a 4 líneas con fade */
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+   line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.close-hint {
+  margin-top: 6%;
+  font-size: clamp(0.45rem, 3.5cqw, 0.57rem);
+  font-family: sans-serif;
+  color: rgba(180,120,200,0.35);
+  flex-shrink: 0;
+}
+
+/* ── MODAL ── */
+#modal-backdrop {
+  display: none; position: fixed; inset: 0;
+  background: rgba(5,0,12,0.88);
+  z-index: 200;
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(10px);
+  padding: 2rem;
+}
+#modal-backdrop.show { display: flex; }
+
+#modal-wrap {
+  display: flex; flex-direction: column;
+  align-items: center;
+  width: min(88vw, 860px);
+  max-height: 90vh;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(200,130,210,0.35);
+  box-shadow: 0 28px 90px rgba(0,0,0,0.75);
+  animation: modal-in 0.4s cubic-bezier(0.2,0.8,0.3,1) both;
+}
+@keyframes modal-in {
+  from { opacity: 0; transform: scale(0.86) rotateY(-6deg); }
+  to   { opacity: 1; transform: scale(1)    rotateY(0deg); }
+}
+
+#modal-media-wrap {
+  position: relative;
+  width: 100%;
+  max-height: 55vh;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #08020f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#modal-media-bg {
+  position: absolute; inset: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(18px) brightness(0.45) saturate(1.2);
+  transform: scale(1.08);
+  z-index: 0;
+}
+#modal-media {
+  display: block;
+  max-width: 100%;
+  max-height: 55vh;
+  object-fit: contain;
+  position: relative;
+  z-index: 1;
+}
+#modal-media-video {
+  display: none;
+  max-width: 100%;
+  max-height: 55vh;
+  outline: none;
+  position: relative;
+  z-index: 1;
+}
+
+#modal-caption {
+  width: 100%;
+  background: var(--glass);
+  padding: 1rem 1.4rem 1.1rem;
+  border-top: 1px solid var(--border);
+  overflow-y: auto;
+  max-height: 35vh;          /* scroll si el mensaje es muy largo */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(180,100,210,0.35) transparent;
+}
+#modal-caption::-webkit-scrollbar { width: 4px; }
+#modal-caption::-webkit-scrollbar-thumb { background: rgba(180,100,210,0.35); border-radius: 4px; }
+#modal-caption h2 {
+  font-size: 1rem; font-weight: 400;
+  color: var(--soft); letter-spacing: 0.1em; margin-bottom: 0.35rem;
+}
+#modal-caption p {
+  font-size: 0.8rem; font-family: sans-serif;
+  color: var(--muted); line-height: 1.75;
+  white-space: pre-wrap;     /* respeta saltos de línea si los pones en el msg */
+}
+
+#modal-close {
+  position: fixed; top: 14px; right: 18px;
+  width: 34px; height: 34px;
+  background: rgba(30,10,45,0.82);
+  border: 1px solid var(--border); border-radius: 50%;
+  cursor: pointer; color: var(--soft); font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s; z-index: 201;
+}
+#modal-close:hover { background: rgba(180,80,160,0.5); }
+
+#modal-media {
+  transition: transform 0.15s ease;
+  transform-origin: center center;
+}
+#modal-media-wrap {
+  overflow: hidden; /* ya debería estar, pero por si acaso */
+}

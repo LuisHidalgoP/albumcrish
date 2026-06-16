@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuestros Album</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <div id="bg"></div>
+  <canvas id="stars"></canvas>
+
+  <!-- Navbar fija: las cartas se esconden detrás al scrollear -->
+  <nav id="navbar">
+    <div id="title">
+      <h1>✦ Recuerdos ✦</h1>
+    </div>
+  </nav>
+
+  <!-- Contenedor que scrollea -->
+  <div id="scroll-area">
+    <div id="stage"></div>
+  </div>
+
+  <!-- Modal vista ampliada -->
+  <div id="modal-backdrop">
+    <button id="modal-close" aria-label="cerrar">✕</button>
+    <div id="modal-wrap">
+      <div id="modal-media-wrap">
+        <div id="modal-media-bg"></div>
+        <img   id="modal-media"       src="" alt="" />
+        <video id="modal-media-video" controls playsinline></video>
+      </div>
+      <div id="modal-caption">
+        <h2 id="modal-title"></h2>
+        <p  id="modal-msg"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="album.js"></script>
+</body>
+</html>
